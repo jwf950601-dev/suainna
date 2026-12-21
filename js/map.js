@@ -242,9 +242,13 @@ Promise.all([getJson('data/mango.json'), getJson('data/towns.geojson'), getJson(
   fitCountyLabels();
   map.getContainer().classList.add('sea');
   map.on('baselayerchange', (e) => map.getContainer().classList.toggle('sea', e.layer === simple));
-  // 手機螢幕小，底圖切換收成一個圖示，點了才展開
-  L.control.layers({ '簡單底圖': simple, '電子地圖（道路、地名）': nlsc }, null,
-    { position: 'topright', collapsed: matchMedia('(max-width: 600px)').matches }).addTo(map);
+  // 地圖比較窄時（手機、平板直拿的三欄版面），底圖切換收成一個圖示，點了才展開，才不會蓋到上方中間的「回到全縣」
+  //看的是地圖本身的寬度，不是螢幕寬度；平板轉方向、視窗拉大拉小時重新判斷
+  const narrow = () => map.getSize().x < 600;
+  const addLayersCtl = () => L.control.layers({ '簡單底圖': simple, '電子地圖（道路、地名）': nlsc }, null,
+    { position: 'topright', collapsed: narrow() }).addTo(map);
+  let layersCtl = addLayersCtl();
+  map.on('resize', () => { if (narrow() !== layersCtl.options.collapsed) { layersCtl.remove(); layersCtl = addLayersCtl(); } });
   // 縮小看全縣時，30公尺圖用平滑縮放（零星的地方變淡、成片的地方顏色深），放大後才畫清楚的格子邊
   const crisp = () => map.getContainer().classList.toggle('px-crisp', map.getZoom() >= CRISP_ZOOM);
   map.on('zoomend', crisp);

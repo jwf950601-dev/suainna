@@ -40,7 +40,7 @@
   --tint: #fbf0d0;         /* 淡黃：選到的鄉鎮（上面的綠字對比7.5） */
   --tint-2: #fdf7e6;       /* 更淡：滑鼠指到 */
   --rail-l: clamp(280px, 24vw, 340px);   /* 左欄寬度 */
-  --rail-r: clamp(236px, 20vw, 290px);   /* 右欄寬度 */
+  --rail-r: clamp(264px, 20vw, 290px);   /* 右欄寬度：最窄264，不比中等寬度的版本窄，「三地門鄉」才放得下一行 */
   /* 地圖的顏色（map.js也從這裡讀） */
   --map-edge: #6d7a64;     /* 鄉鎮界線 */
   --land: #ffffff;         /* 屏東縣陸地 */
@@ -222,6 +222,8 @@ a { color: var(--accent); }
   flex-direction: column;
   gap: 22px;
 }
+/* 很高的螢幕（例如大平板直拿）：置中的話上面會空一大塊，改成從上面開始排 */
+@media (min-width: 900px) and (min-height: 1000px) { .rail-inner { margin-block: 8px auto; } }
 .stage { min-width: 0; }
 
 /* ---------- 左欄：標題、產季、模式、面積 ---------- */
@@ -471,7 +473,7 @@ h1.title {
 /* 欄寬用rem：欄名的字比數字小，用em的話兩邊的欄寬會不一樣，欄名就對不到數字 */
 .town-cols, .town {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 4.3rem 4.3rem;
+  grid-template-columns: minmax(0, 1fr) 3.6rem 3.6rem;   /* 3.6rem剛好放得下「判成芒果」四個字，留給鄉鎮名稱的空間比較多 */
   gap: 6px;
   align-items: baseline;
 }
@@ -519,7 +521,6 @@ th { font-weight: 700; }
   .detail-head { padding: 20px 18px 0; }
   .town-cols { padding: 4px 18px; }
   .town { padding: 5px 18px; font-size: 0.88rem; }
-  .town-cols, .town { grid-template-columns: minmax(0, 1fr) 3.8rem 3.8rem; }
   .stat .num { font-size: 1.25rem; }
 }
 
