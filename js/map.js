@@ -1,5 +1,6 @@
 // 屏東縣芒果分布地圖
 // 資料由研究repo的 03_Code/05_網站/匯出網站資料.py 產生（data/mango.json、data/towns.geojson）
+// 30公尺圖由 03_Code/05_網站/匯出網站30公尺.py 產生（data/30m/{產季}.png、data/30m/bounds.json）
 
 // 5級橘色色階（由淺到深，已用色彩驗證程式檢查：單一色相、亮度遞減、最淺一級在白底對比≥2:1）
 const RAMP = ['#eca851', '#e58212', '#d45f00', '#b6420f', '#8c2f1d'];
@@ -26,7 +27,8 @@ const townRenderer = L.canvas({ padding: 0.3 });
 const cellGroup = L.layerGroup();
 const state = { i: 0, mode: 'km', showGray: false, showSmall: false, timer: null };
 const SMALL = 1;                           // 預設不顯示判成芒果≤1公頃的方格（2019只有4%在坵塊內，多為零星誤判）
-let D, cellLayers = [], townLayer;
+const PX_COLOR = RAMP[2];                  // 30公尺圖的顏色（PNG裡已經畫好，這裡只給圖例用）
+let D, P, cellLayers = [], townLayer, pxLayer;
 
 function legend() {
   const ctl = L.control({ position: 'bottomright' });
@@ -35,6 +37,11 @@ function legend() {
 }
 
 function drawLegend() {
+  if (state.mode === 'px') {
+    document.getElementById('legend').innerHTML = '<div class="title">30公尺格子</div>' +
+      `<div class="row"><span class="sw" style="background:${PX_COLOR}"></span>判成芒果</div>`;
+    return;
+  }
   const breaks = state.mode === 'km' ? KM_BREAKS : TOWN_BREAKS;
   const unit = state.mode === 'km' ? '每1公里方格' : '每個鄉鎮';
   const labs = [`≤ ${breaks[0]}`, ...breaks.slice(1).map((b, k) => `${breaks[k]}–${b}`), `> ${breaks[breaks.length - 1]}`];
@@ -59,6 +66,7 @@ function update() {
   document.getElementById('seasonLabel').innerHTML = seasonText(s);
   document.getElementById('tableSeason').textContent = s;
   const m = D.mango[s], g = D.gray[s], t = D.towns;
+  if (state.mode === 'px') pxLayer.setUrl(`data/30m/${s}.png`);
 
   if (state.mode === 'km') {
     cellLayers.forEach((lyr, k) => {
@@ -106,8 +114,11 @@ function townTip(name) {
   return `<strong>${name}</strong>（${s}產季）<br>判成芒果 ${fmt(t.mango[s][k])}公頃<br>農情調查 ${fmt(t.crop[s][k])}公頃<br>無法判斷 ${fmt(t.gray[s][k])}公頃`;
 }
 
-Promise.all([fetch('data/mango.json').then((r) => r.json()), fetch('data/towns.geojson').then((r) => r.json())]).then(([data, towns]) => {
-  D = data;
+Promise.all([fetch('data/mango.json').then((r) => r.json()), fetch('data/towns.geojson').then((r) => r.json()),
+  fetch('data/30m/bounds.json').then((r) => r.json())]).then(([data, towns, px]) => {
+  D = data; P = px;
+  // 30公尺圖：一張透明PNG疊在方格的圖層上，換產季時只換圖片網址（圖片不接收滑鼠，提示交給下面的鄉鎮）
+  pxLayer = L.imageOverlay(`data/30m/${D.seasons[0]}.png`, P.bounds, { pane: 'cells', className: 'px-overlay' });
   const slider = document.getElementById('slider');
   slider.max = D.seasons.length - 1;
   // 網址可以指定產季與模式，例如 index.html?season=2022&mode=town
@@ -133,14 +144,19 @@ Promise.all([fetch('data/mango.json').then((r) => r.json()), fetch('data/towns.g
   slider.addEventListener('input', () => { state.i = +slider.value; update(); });
   document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => {
     state.mode = r.value;
-    // 鄉鎮模式：拿掉方格，提示放在鄉鎮上。方格模式：方格放回來，鄉鎮只畫界線、放到最下層
-    if (state.mode === 'town') {
-      map.removeLayer(cellGroup);
-      townLayer.eachLayer((l) => l.bindTooltip(() => townTip(l.feature.properties.name), { sticky: true }));
-    } else {
+    // 1公里方格模式：方格放上來，提示交給方格，鄉鎮只畫界線
+    // 30公尺與鄉鎮模式：拿掉方格，提示放在鄉鎮上（30公尺模式的鄉鎮只畫界線，圖片疊在上面）
+    if (state.mode === 'km') {
       map.addLayer(cellGroup);
       townLayer.eachLayer((l) => l.unbindTooltip());
+    } else {
+      map.removeLayer(cellGroup);
+      townLayer.eachLayer((l) => l.bindTooltip(() => townTip(l.feature.properties.name), { sticky: true }));
     }
+    if (state.mode === 'px') map.addLayer(pxLayer); else map.removeLayer(pxLayer);
+    document.getElementById('pxNote').hidden = state.mode !== 'px';
+    // 小於1公頃、無法判斷這兩個選項只對1公里方格有用
+    ['showSmall', 'showGray'].forEach((id) => { document.getElementById(id).disabled = state.mode !== 'km'; });
     update();
   }));
   document.getElementById('showGray').addEventListener('change', (e) => { state.showGray = e.target.checked; update(); });
@@ -155,8 +171,8 @@ Promise.all([fetch('data/mango.json').then((r) => r.json()), fetch('data/towns.g
 
   // 一開始是1公里方格模式：鄉鎮只畫界線，提示交給方格
   townLayer.eachLayer((l) => l.unbindTooltip());
-  if (q.get('mode') === 'town') {
-    const r = document.querySelector('input[name=mode][value=town]');
+  if (q.get('mode') === 'town' || q.get('mode') === 'px') {
+    const r = document.querySelector(`input[name=mode][value=${q.get('mode')}]`);
     r.checked = true;
     r.dispatchEvent(new Event('change'));
   }
