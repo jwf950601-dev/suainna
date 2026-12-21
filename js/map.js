@@ -2,13 +2,13 @@
 // 鄉鎮資料由研究repo的 03_Code/05_網站/匯出網站資料.py 產生（data/mango.json、data/towns.geojson）
 // 30公尺圖由 03_Code/05_網站/匯出網站30公尺.py 產生（data/30m/{產季}.png、data/30m/bounds.json）
 
-// 5級橘色色階（由淺到深，已用色彩驗證程式檢查：單一色相、亮度遞減、最淺一級在白底對比≥2:1）
-const RAMP = ['#eca851', '#e58212', '#d45f00', '#b6420f', '#8c2f1d'];
+// 5級芒果黃到熟果橘褐的色階（由淺到深，白底對比2.1、2.7、3.8、5.7、9.1，顏色也從黃轉橘）
+const RAMP = ['#e6a82a', '#dc8a18', '#c96b10', '#a44f0e', '#743710'];
 const TOWN_BREAKS = [50, 150, 300, 600];   // 鄉鎮（公頃）：≤50、50–150、150–300、300–600、>600
-const PX_COLOR = RAMP[2];                  // 30公尺圖的顏色（PNG裡已經畫好，這裡只給圖例用）
+const PX_COLOR = '#d0800a';                // 30公尺圖的橘黃色，白底對比3.1（PNG裡已經畫好，這裡只給圖例用）
 // 地圖用的顏色從CSS變數讀（改配色只要改style.css的:root）
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const INK = css('--text');                 // 選到的鄉鎮外框（海報的咖啡色）
+const INK = css('--text');                 // 選到的鄉鎮外框（深森林綠）
 const EDGE = css('--map-edge');            // 一般鄉鎮界線
 
 const fmt = (v) => (v === null || v === undefined) ? '—' : Math.round(v).toLocaleString('zh-TW');
@@ -69,9 +69,9 @@ function styleTowns() {
     const on = k === state.town, hov = k === state.hover;
     if (state.mode === 'town') {
       lyr.setStyle({ fillColor: RAMP[classOf(v, TOWN_BREAKS)], fillOpacity: 0.85,
-        color: on || hov ? INK : '#ffffff', weight: on ? 3 : hov ? 2.2 : 1.2, opacity: 1 });
+        color: on || hov ? INK : '#ffffff', weight: on ? 1.8 : hov ? 1.4 : 1.2, opacity: 1 });
     } else {
-      lyr.setStyle({ fillOpacity: 0, color: on || hov ? INK : EDGE, weight: on ? 3 : hov ? 2.2 : 0.8, opacity: on || hov ? 1 : 0.6 });
+      lyr.setStyle({ fillOpacity: 0, color: on || hov ? INK : EDGE, weight: on ? 1.8 : hov ? 1.4 : 0.8, opacity: on || hov ? 1 : 0.6 });
     }
     if (on || hov) lyr.bringToFront();
   });
@@ -80,6 +80,8 @@ function styleTowns() {
 function update() {
   const s = D.seasons[state.i], t = D.towns;
   document.getElementById('seasonYear').textContent = s;
+  //拉桿左邊已走過的部分塗芒果色，填到圓鈕中心（和刻度用同一個算法）
+  document.getElementById('slider').style.setProperty('--fill', `calc(var(--thumb) / 2 + (100% - var(--thumb)) * ${state.i / (D.seasons.length - 1)})`);
   document.getElementById('seasonRange').textContent = `${s - 1}年6月–${s}年5月`;
   if (state.mode === 'px') showPx(s);
   styleTowns();
@@ -129,6 +131,16 @@ function selectTown(k, { fly = true } = {}) {
   update();
 }
 
+//在地圖上點鄉鎮時，只捲動旁邊的鄉鎮清單，不捲動整頁
+//（scrollIntoView會連整頁一起捲，手機的清單在地圖下面，地圖會被拉出畫面）
+function scrollListTo(k) {
+  const list = document.getElementById('townList'), b = document.getElementById(`town-${k}`);
+  if (!b || list.scrollHeight <= list.clientHeight) return;   //手機上清單沒有自己的捲軸，不用捲
+  const l = list.getBoundingClientRect(), r = b.getBoundingClientRect();
+  if (r.top < l.top) list.scrollTop += r.top - l.top;
+  else if (r.bottom > l.bottom) list.scrollTop += r.bottom - l.bottom;
+}
+
 function hoverTown(k) {
   state.hover = k;
   document.querySelectorAll('.town').forEach((b) => b.classList.toggle('hover', +b.dataset.k === k));
@@ -146,8 +158,9 @@ function buildList() {
   document.querySelectorAll('.town').forEach((b) => {
     const k = +b.dataset.k;
     b.addEventListener('click', () => selectTown(k));
-    b.addEventListener('mouseenter', () => hoverTown(k));
-    b.addEventListener('mouseleave', () => hoverTown(-1));
+    //只有滑鼠才算「滑過」：手機點一下也會觸發mouseenter，地圖上的鄉鎮會一直亮著
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hoverTown(k); });
+    b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hoverTown(-1); });
     b.addEventListener('focus', () => hoverTown(k));
     b.addEventListener('blur', () => hoverTown(-1));
   });
@@ -214,6 +227,19 @@ Promise.all([getJson('data/mango.json'), getJson('data/towns.geojson'), getJson(
   };
   map.on('zoomend baselayerchange', showLabels);
   showLabels();
+  //手機地圖比較窄，縣市名稱會被地圖邊緣切掉一半，太靠邊時先藏起來
+  const fitCountyLabels = () => {
+    const size = map.getSize();
+    countyLabels.forEach((m) => {
+      const el = m.getElement();
+      if (!el) return;
+      const p = map.latLngToContainerPoint(m.getLatLng());
+      const inside = p.x > 40 && p.x < size.x - 40 && p.y > 16 && p.y < size.y - 16;
+      el.style.visibility = inside ? '' : 'hidden';
+    });
+  };
+  map.on('moveend resize baselayerchange', fitCountyLabels);
+  fitCountyLabels();
   map.getContainer().classList.add('sea');
   map.on('baselayerchange', (e) => map.getContainer().classList.toggle('sea', e.layer === simple));
   // 手機螢幕小，底圖切換收成一個圖示，點了才展開
@@ -239,7 +265,7 @@ Promise.all([getJson('data/mango.json'), getJson('data/towns.geojson'), getJson(
       const k = () => D.towns.names.indexOf(f.properties.name);
       lyr.bindTooltip(() => townTip(f.properties.name), { sticky: true });
       // 在地圖上點鄉鎮也會選到清單上的同一個鄉鎮
-      lyr.on('click', () => { selectTown(k(), { fly: false }); document.getElementById(`town-${k()}`)?.scrollIntoView({ block: 'nearest' }); });
+      lyr.on('click', () => { selectTown(k(), { fly: false }); scrollListTo(k()); });
       lyr.on('mouseover', () => hoverTown(k()));
       lyr.on('mouseout', () => hoverTown(-1));
     }
@@ -273,6 +299,8 @@ Promise.all([getJson('data/mango.json'), getJson('data/towns.geojson'), getJson(
   });
   ['pointerdown', 'keydown'].forEach((ev) => slider.addEventListener(ev, () => { if (state.timer) stop(); }));   //拖拉桿或用方向鍵就停止播放
   document.getElementById('resetTown').addEventListener('click', () => selectTown(state.town));
+  //按Esc也可以回到全縣
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.town >= 0) selectTown(state.town); });
 
   // 一開始的模式與鄉鎮照網址
   const mode = q.get('mode') === 'town' ? 'town' : 'px';

@@ -21,33 +21,48 @@
   font-display: block;
 }
 
-/* 配色：底色是很淡的米白（帶一點點黃），咖啡色字、芒果橘取自海報 */
+/* 配色照芒果本身：綠色是葉子（文字、連結、播放鈕），黃到橘黃是果實（品牌的「檨」、地圖上的芒果、拉桿、選到的鄉鎮）
+   對比（白底）：--text 14.7、--text-2 6.4、--accent 6.2、--fruit 3.3（大字與圖形≥3） */
 :root {
   color-scheme: light;
-  --bg: #fcfaf3;
+  --bg: #fffdf9;           /* 底色：幾乎是白色，只帶一點點暖色 */
   --panel: #ffffff;
-  --text: #3a2614;
-  --text-2: #6a5033;
-  --line: #e9dfc6;
-  --accent: #a8400e;
-  --mango-1: #f0a030;
-  --mango-2: #c4510a;
-  --gray: #8a8a8a;
-  --gutter: clamp(16px, 3vw, 40px);
+  --text: #1f2b22;         /* 深森林綠，接近黑 */
+  --text-2: #56634f;       /* 次要文字 */
+  --line: #e3e1cf;         /* 分隔線 */
+  --accent: #3f6b45;       /* 苔綠：連結、播放鈕、目前頁面 */
+  --accent-strong: #2f5535;
+  --fruit: #c47f0a;        /* 芒果橘黃：品牌的「檨」、拉桿 */
+  --mango-ripe: #d0800a;   /* 分頁的芒果：熟透（地圖） */
+  --mango-yellow: #e3b02c; /* 分頁的芒果：黃熟（檨仔） */
+  --mango-green: #a6bf4c;  /* 分頁的芒果：還青（關於這個研究） */
+  --head: 104px;           /* 桌機頁首高度（左右欄和地圖從這裡往下排） */
+  --tint: #fbf0d0;         /* 淡黃：選到的鄉鎮（上面的綠字對比7.5） */
+  --tint-2: #fdf7e6;       /* 更淡：滑鼠指到 */
+  --rail-l: clamp(280px, 24vw, 340px);   /* 左欄寬度 */
+  --rail-r: clamp(236px, 20vw, 290px);   /* 右欄寬度 */
   /* 地圖的顏色（map.js也從這裡讀） */
-  --map-edge: #7a5a32;     /* 鄉鎮界線 */
+  --map-edge: #6d7a64;     /* 鄉鎮界線 */
   --land: #ffffff;         /* 屏東縣陸地 */
-  --land-other: #f3f1ec;   /* 周邊縣市陸地 */
-  --coast: #c9c3b6;        /* 海岸與縣界 */
-  --sea: #e3ebee;          /* 海 */
+  --land-other: #f1f2ea;   /* 周邊縣市陸地 */
+  --coast: #c3cab9;        /* 海岸與縣界 */
+  --sea: #e5ecea;          /* 海 */
   --thumb: 16px;           /* 拉桿圓鈕的寬度（對齊刻度用） */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);   /* 按鈕按下的回饋：一開始就動，比內建的ease-out俐落 */
 }
 
 * { box-sizing: border-box; }
+/* 每一頁都先留好捲軸的位置：地圖頁長、有捲軸，另外兩頁短、沒捲軸，不留的話換頁時置中的品牌字和分頁會左右跳 */
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
+/* 底色加一層非常淡的紙紋（瀏覽器自己用雜訊產生，不是圖片） */
+body, .site-head {
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .2 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--text);
   font-family: "Taipei Sans", "Microsoft JhengHei", "PingFang TC", sans-serif;
   font-weight: 300;
@@ -56,26 +71,14 @@ body {
 
 a { color: var(--accent); }
 [hidden] { display: none !important; }
+::selection { background: #f8e3a6; color: var(--text); }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* 頁首：品牌字照海報，「檨」用芒果的漸層橘 */
-.site-header { border-bottom: 1px solid var(--line); }
-.site-header .wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 28px;
-  padding-top: 12px;
-  padding-bottom: 10px;
-  max-width: none;
-  padding-left: var(--gutter);
-  padding-right: var(--gutter);
-}
+/* ---------- 品牌 ---------- */
 .brand {
   font-family: "WenKai Brand", "DFKai-SB", "BiauKai", "Kaiti TC", serif;
   font-weight: 700;
@@ -85,89 +88,171 @@ a { color: var(--accent); }
   text-decoration: none;
   color: var(--text);
 }
-.brand-mango {
-  background: linear-gradient(160deg, var(--mango-1), var(--mango-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+.brand-mango { color: var(--fruit); }
 .brand .roman {
   font-family: "Taipei Sans", sans-serif;
   font-size: 1rem;
-  font-weight: 600;
-  color: #8f3a07;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
   margin-left: 8px;
 }
-nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
-nav a {
-  text-decoration: none;
+/* ---------- 頁首：品牌字和三個分頁都放正中間，桌機往下捲時固定在上面 ---------- */
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 1100;             /* 比地圖的按鈕（800）和載入訊息（1000）高 */
+  height: var(--head);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.site-head .brand { position: relative; font-size: 2.1rem; letter-spacing: 0.1em; }
+/* 「suāinn-á」掛在品牌字右邊，不算進置中的寬度，「神機妙檨」四個字才會剛好在正中間 */
+.site-head .brand .roman { position: absolute; left: 100%; bottom: 0.3em; white-space: nowrap; letter-spacing: 0.04em; margin-left: 4px; }
+
+/* 分頁：每一頁前面一顆芒果，熟度不同；目前這一頁加底線 */
+.tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 30px; }
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0 5px;
   color: var(--text-2);
-  font-size: 1rem;
-  padding: 6px 0;
-}
-nav a:hover { color: var(--text); }
-nav a[aria-current="page"] { color: var(--text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--mango-2); }
-nav .soon { font-size: 0.8em; color: var(--text-2); font-weight: 300; }
-::selection { background: #f6d9a8; color: var(--text); }
-
-.wrap { max-width: 1100px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-
-main { padding-top: 20px; padding-bottom: 40px; }
-h1 { font-size: 1.6rem; margin: 0 0 4px 0; line-height: 1.3; }
-h2 { font-size: 1.2rem; margin: 28px 0 8px 0; }
-.lead { color: var(--text-2); margin: 0 0 16px 0; }
-
-/* 地圖頁：左邊鄉鎮清單、右邊地圖，產季控制在地圖上方 */
-.atlas {
-  display: grid;
-  grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr);
-  grid-template-areas:
-    "title tools"
-    "detail work"
-    "detail scope";
-  gap: 14px var(--gutter);
-  align-items: start;
-  padding: 18px var(--gutter) 28px;
-  max-width: 1560px;
-  margin: 0 auto;
-}
-.atlas > * { margin: 0; min-width: 0; }
-
-.atlas > .title {
-  grid-area: title;
-  font-size: 1.7rem;
-  font-weight: 400;          /* 用Light字重，標題不要太粗 */
+  text-decoration: none;
   letter-spacing: 0.04em;
-  align-self: end;
+}
+.tabs a > span { position: relative; padding: 2px 0; }
+.tabs a[aria-current="page"] { color: var(--text); font-weight: 700; }
+@media (hover: hover) { .tabs a:hover { color: var(--text); } }
+/* 底線：平常縮成0，從中間往兩邊長出來（一開始快、最後慢下來）
+   目前這一頁：一進來就長出來；滑鼠移到其他分頁、或手指按下去：長出淡一點的底線，離開時縮回去比較快 */
+.tabs a > span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 180ms var(--ease-out);
+}
+.tabs a[aria-current="page"] > span::after { transform: scaleX(1); animation: tab-line 500ms var(--ease-out) 120ms both; }
+.tabs a:not([aria-current]) > span::after { opacity: 0.45; }
+.tabs a:not([aria-current]):active > span::after { transform: scaleX(1); transition-duration: 260ms; }
+@media (hover: hover) and (pointer: fine) {
+  .tabs a:not([aria-current]):hover > span::after { transform: scaleX(1); transition-duration: 260ms; }
+}
+@keyframes tab-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.soon { font-size: 0.8em; color: var(--text-2); font-weight: 300; }
+
+/* 只寫在分頁裡：鄉鎮清單的數字欄也叫mango，不限定的話那一欄會被縮成22像素寬 */
+.tabs .mango { flex: none; width: 22px; height: 22px; --m-leaf: var(--accent); transform-origin: 52% 14%; }
+.tab-map .mango { --m-body: var(--mango-ripe); }
+.tab-word .mango { --m-body: var(--mango-yellow); }
+.tab-about .mango { --m-body: var(--mango-green); }
+/* 芒果晃一下：以蒂頭為支點，像掛在樹上被碰到 */
+@keyframes mango-swing {
+  0% { transform: rotate(0deg); }
+  18% { transform: rotate(-18deg); }
+  42% { transform: rotate(12deg); }
+  64% { transform: rotate(-6deg); }
+  84% { transform: rotate(2.5deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes mango-swing-2 {
+  0% { transform: rotate(0deg); }
+  18% { transform: rotate(-18deg); }
+  42% { transform: rotate(12deg); }
+  64% { transform: rotate(-6deg); }
+  84% { transform: rotate(2.5deg); }
+  100% { transform: rotate(0deg); }
+}
+/* 換到這一頁時，這一頁的芒果晃一下；按下分頁、滑鼠移過去也會晃 */
+.tabs a[aria-current="page"] .mango { animation: mango-swing 800ms cubic-bezier(0.45, 0, 0.55, 1) 150ms both; }
+.tabs a.swing .mango { animation: mango-swing-2 800ms cubic-bezier(0.45, 0, 0.55, 1) both; }
+@media (hover: hover) and (pointer: fine) {
+  .tabs a:hover .mango { animation: mango-swing-2 800ms cubic-bezier(0.45, 0, 0.55, 1) both; }
+}
+/* 電腦設定「減少動態效果」（Windows的「動畫效果」關掉）的人：不晃、底線不伸縮，改成淡入，還是看得出有反應 */
+@keyframes fade-in { from { opacity: 0.25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tabs a[aria-current="page"] .mango { animation: fade-in 500ms ease 100ms both; }
+  .tabs a.swing .mango, .tabs a:hover .mango { animation: fade-in 400ms ease both; }
+  .tabs a > span::after { transform: scaleX(1); opacity: 0; transition: opacity 200ms ease; }
+  /* 要和上面「其他分頁0.45」一樣具體才蓋得過，不然沒選到的分頁底線會一直顯示 */
+  .tabs a:not([aria-current]) > span::after { opacity: 0; }
+  .tabs a[aria-current="page"] > span::after { opacity: 1; animation: fade-in 500ms ease 100ms both; }
+  .tabs a:not([aria-current]):active > span::after,
+  .tabs a:not([aria-current]):hover > span::after { opacity: 0.45; }
+}
+
+/* ---------- 三欄架構 ---------- */
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail-l) minmax(0, 1fr) var(--rail-r);
+  align-items: start;
+}
+.rail {
+  position: sticky;
+  top: var(--head);
+  height: calc(100svh - var(--head));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+}
+.rail { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.rail-l { border-right: 1px solid var(--line); }
+.rail-r { border-left: 1px solid var(--line); }
+/* 左欄內容上下置中；內容比螢幕高時從上面開始，可以捲動 */
+.rail-inner {
+  margin-block: auto;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.stage { min-width: 0; }
+
+/* ---------- 左欄：標題、產季、模式、面積 ---------- */
+h1.title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 400;          /* 用Light字重，標題不要太粗 */
+  letter-spacing: 0.06em;
+  line-height: 1.45;
 }
 .title-sub {
   display: block;
-  font-size: 0.95rem;
-  font-weight: 400;
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
   color: var(--text-2);
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
-.tools {
-  grid-area: tools;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 24px;
-}
-.season { display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 6px; }
+.tools { display: grid; gap: 8px; }
+.season { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; }
 .season .year {
-  font-family: inherit;
   font-size: 2.6rem;
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.season .unit { font-size: 1.1rem; font-weight: 700; }
-.season .range { grid-column: 1 / -1; font-size: 0.9rem; color: var(--text-2); margin-top: 4px; }
-.slider-box { flex: 1 1 300px; display: flex; align-items: center; gap: 14px; }
+.season .unit { font-size: 1.05rem; font-weight: 700; }
+.season .range { grid-column: 1 / -1; font-size: 0.88rem; color: var(--text-2); margin-top: 4px; }
+.slider-box { display: flex; align-items: center; gap: 12px; }
 /* 拉桿與下方刻度：每個產季一條短線，頭尾與缺口兩側標年份 */
-.slider-track { flex: 1; position: relative; padding-bottom: 22px; }
+.slider-track { flex: 1; min-width: 0; position: relative; padding-bottom: 22px; }
 .slider-track input[type=range] { width: 100%; margin: 0; display: block; }
 .ticks { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; pointer-events: none; }
 .tick { position: absolute; top: 0; width: 1px; height: 5px; background: var(--line); transform: translateX(-50%); }
@@ -177,7 +262,30 @@ h2 { font-size: 1.2rem; margin: 28px 0 8px 0; }
 .tick-label.end { transform: translateX(-100%); }
 .tick-label.start { transform: none; }
 .tick-gap { position: absolute; top: 1px; width: 10px; height: 4px; transform: translateX(-50%); border-top: 1px dashed var(--text-2); border-bottom: 1px dashed var(--text-2); }
-.slider-box input[type=range] { height: 44px; accent-color: var(--mango-2); cursor: pointer; }
+/* 拉桿用芒果的顏色，拖拉時改變的就是地圖上的芒果。
+   自己畫軌道和圓鈕：瀏覽器預設會把沒走過的部分配成深灰，在橘黃色旁邊太重 */
+.slider-box input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  height: 44px; background: transparent; cursor: pointer;
+  --fill: 0%;
+}
+.slider-box input[type=range]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px;
+  background: linear-gradient(var(--fruit), var(--fruit)) 0 0 / var(--fill) 100% no-repeat, var(--line);
+}
+.slider-box input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: var(--thumb); height: var(--thumb); margin-top: -5px;
+  border-radius: 50%; background: var(--fruit); border: 2px solid #ffffff; box-shadow: 0 0 0 1px var(--fruit);
+}
+.slider-box input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+.slider-box input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--fruit); }
+.slider-box input[type=range]::-moz-range-thumb {
+  width: var(--thumb); height: var(--thumb); box-sizing: border-box;
+  border-radius: 50%; background: var(--fruit); border: 2px solid #ffffff; box-shadow: 0 0 0 1px var(--fruit);
+}
+.slider-box input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.slider-box input[type=range]:disabled { cursor: not-allowed; opacity: 0.5; }
 /* 播放鈕：圓形，只放圖示（▶播放、❚❚暫停），按下時微微縮小，手指有按到的感覺 */
 .play {
   flex: none;
@@ -185,68 +293,116 @@ h2 { font-size: 1.2rem; margin: 28px 0 8px 0; }
   height: 48px;
   border: 0;
   border-radius: 50%;
-  background: var(--mango-2);
+  background: var(--accent);
   color: #ffffff;
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 120ms ease-out, background-color 150ms ease-out;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease;
 }
 .play svg { grid-area: 1 / 1; width: 26px; height: 26px; fill: currentColor; }
 .play .i-pause, .play[aria-pressed="true"] .i-play { display: none; }
 .play[aria-pressed="true"] .i-pause { display: block; }
-@media (hover: hover) { .play:hover { background: #a8400e; } }
-.play:active { transform: scale(0.94); }
+@media (hover: hover) { .play:hover { background: var(--accent-strong); } }
+.play:active { transform: scale(0.96); }
 .play:disabled { background: var(--line); cursor: not-allowed; transform: none; }
 .play:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .play { transition: none; } }
-.gap-note { flex-basis: 100%; font-size: 0.85rem; color: var(--text-2); margin: 0; }
+.gap-note { font-size: 0.82rem; color: var(--text-2); margin: 0; }
 
-.work { grid-area: work; }
-.mode-hint { margin: 0; font-size: 0.9rem; color: var(--text-2); }
-.view-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  margin-bottom: 10px;
-}
-/* 三種呈現方式做成一組切換鈕（底下仍是radio，鍵盤可以用方向鍵切換） */
-.modes {
-  display: inline-flex;
-  flex-wrap: wrap;
-  max-width: 100%;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 22px;
-  padding: 3px;
-  margin: 0;
-}
+/* 兩種呈現方式做成文字切換，選到的加底線，和選單同一種樣子（底下仍是radio，鍵盤可以用方向鍵切換） */
+.view-bar { display: grid; gap: 2px; }
+.modes { display: flex; flex-wrap: wrap; gap: 0 22px; border: 0; padding: 0; margin: 0; }
 .modes label { position: relative; cursor: pointer; }
 .modes input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .modes span {
   display: block;
-  padding: 7px 16px;
-  border-radius: 999px;
+  padding: 8px 0;
   color: var(--text-2);
   white-space: nowrap;
+  transition: transform 140ms var(--ease-out);
 }
-.modes input:checked + span { background: var(--text); color: var(--panel); font-weight: 700; }
-.modes input:focus-visible + span { outline: 2px solid var(--mango-2); outline-offset: 2px; }
+/* 按下去稍微縮一點，讓人知道有按到；切換本身不做動畫，常常按，動畫只會變慢 */
+.modes label:active span { transform: scale(0.97); }
+@media (hover: hover) { .modes label:hover span { color: var(--text); } }
+.modes input:checked + span { color: var(--text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--accent); }
+.modes input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mode-hint { margin: 0; font-size: 0.82rem; color: var(--text-2); }
 
-#map {
-  height: calc(100svh - 250px);
-  min-height: 520px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #f3f1ec;
+/* 面積：一列一個數字，標籤在左、數字靠右對齊 */
+.scope { display: grid; }
+.scope-name { margin: 0 0 4px; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 2.2em;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
 }
+.stat .lab { font-size: 0.88rem; color: var(--text-2); }
+.stat .num { font-size: 1.4rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; text-align: right; }
+.stat .unit { font-size: 0.8rem; color: var(--text-2); }
+.reset {
+  font: inherit; font-size: 0.85rem; font-weight: 400;
+  color: var(--accent); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 4px;
+  padding: 3px 10px; min-height: 32px; cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease;
+}
+@media (hover: hover) { .reset:hover { background: var(--tint-2); } }
+.reset:active { transform: scale(0.97); }
+.reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 連到下方「看這張地圖之前」的小卡 */
+.note-card {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 140ms var(--ease-out), border-color 150ms ease;
+}
+.note-card strong { font-weight: 700; }
+.note-card span { font-size: 0.82rem; color: var(--text-2); }
+@media (hover: hover) { .note-card:hover { border-color: var(--accent); } }
+.note-card:active { transform: scale(0.98); }
+.note-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .play, .modes span, .reset, .note-card { transition: background-color 150ms ease, border-color 150ms ease; }
+  .play:active, .modes label:active span, .reset:active, .note-card:active { transform: none; }
+}
+
+/* ---------- 中間：地圖 ---------- */
+.map-box { position: relative; }
+#map { height: calc(100svh - var(--head)); background: var(--land-other); }
 #map.sea { background: var(--sea); }   /* 簡單底圖時的海 */
 /* 載入中與載入失敗的訊息，蓋在地圖中央 */
-.map-box { position: relative; }
-.map-status { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--text-2); background: var(--panel); border-radius: 10px; z-index: 1000; }
-.map-status.error { color: #8f2a0a; font-weight: 700; }
-/* 電子地圖稍微降低彩度，芒果的橘色比較明顯 */
+/* 選了鄉鎮才出現，放在地圖上方正中間，看著地圖就找得到 */
+.map-reset { position: absolute; top: 10px; left: 50%; translate: -50% 0; z-index: 1000; min-height: 36px; padding: 4px 16px; font-size: 0.9rem; }
+.map-reset[hidden] { display: none; }
+.map-status { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--text-2); background: var(--panel); z-index: 1000; }
+.map-status.error { color: #9a2b1f; font-weight: 700; }
+/* 30公尺圖的提醒，桌機疊在地圖左下角 */
+.px-note {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 800;
+  max-width: min(400px, 55%);
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+/* 電子地圖稍微降低彩度，芒果格子的橘黃色比較明顯 */
 .basemap-emap { filter: saturate(0.65) brightness(1.03); }
 /* 簡單底圖上的地名：白邊讓字在芒果格子上也看得清楚 */
 .map-label span {
@@ -254,90 +410,27 @@ h2 { font-size: 1.2rem; margin: 28px 0 8px 0; }
   transform: translate(-50%, -50%);
   white-space: nowrap;
   font-size: 12px;
-  color: #5a4630;
+  color: #3f4a3a;
   text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff;
 }
-.county-label span { font-size: 14px; color: #6b5d4b; letter-spacing: 0.2em; }
-.leaflet-control-layers { border: 1px solid var(--line) !important; box-shadow: none !important; border-radius: 8px !important; font-size: 0.85rem; }
+.county-label span { font-size: 14px; color: var(--text-2); letter-spacing: 0.2em; }
+.leaflet-container { font-family: inherit; }
+.leaflet-control-layers, .leaflet-bar { border: 1px solid var(--line) !important; box-shadow: none !important; border-radius: 4px !important; font-size: 0.85rem; }
+.leaflet-bar a { color: var(--text); }
+.leaflet-control-layers input { accent-color: var(--accent); }
+.leaflet-container .leaflet-control-attribution a { color: var(--text-2); }
+/* 手指點的地圖縮放鈕放大到44px，和底圖切換圖示一樣大 */
+@media (pointer: coarse) {
+  .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 22px; }
+}
 /* 30公尺圖放大時保持格子邊緣清楚，不要被瀏覽器模糊化 */
 .px-overlay { image-rendering: auto; }
 .px-crisp .px-overlay { image-rendering: pixelated; image-rendering: crisp-edges; }
-.px-note { font-size: 0.9rem; color: var(--text-2); margin: 8px 0 0 0; }
-
-.scope {
-  grid-area: scope;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 36px;
-}
-.scope-name { order: -1; flex-basis: 100%; margin: 0; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
-.reset {
-  font: inherit; font-size: 0.9rem; font-weight: 400;
-  color: var(--accent); background: none;
-  border: 1px solid var(--line); border-radius: 999px;
-  padding: 4px 14px; min-height: 32px; cursor: pointer;
-}
-@media (hover: hover) { .reset:hover { background: #faf5e6; } }
-.reset:focus-visible { outline: 2px solid var(--mango-2); outline-offset: 2px; }
-.stat { display: flex; flex-direction: column; }
-.stat .num {
-  font-family: inherit;
-  font-size: 1.9rem;
-  font-weight: 600;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-.stat .lab { font-size: 0.9rem; color: var(--text-2); }
-
-/* 鄉鎮清單：跟地圖同步，點了地圖移過去 */
-.detail {
-  grid-area: detail;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px 0 6px;
-}
-.detail-head { padding: 0 16px; }
-.detail-head h2 { margin: 0; font-size: 1.15rem; }
-.detail-head p { margin: 2px 0 8px; font-size: 0.88rem; color: var(--text-2); line-height: 1.5; }
-.town-cols, .town {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 5.2em 4.6em;
-  gap: 8px;
-  align-items: baseline;
-}
-.town-cols { padding: 4px 16px; font-size: 0.82rem; color: var(--text-2); border-bottom: 1px solid var(--line); }
-.town-cols span + span, .town .n { text-align: right; }
-.town-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-height: calc(100svh - 330px);
-  min-height: 300px;
-  overflow-y: auto;
-}
-.town {
-  width: 100%;
-  border: 0;
-
-  background: none;
-  font: inherit;
-  color: var(--text);
-  text-align: left;
-  padding: 6px 16px;
-  cursor: pointer;
-}
-.town .n { font-variant-numeric: tabular-nums; }
-.town .n.crop { color: var(--text-2); }
-.town:hover, .town.hover { background: #faf5e6; }
-.town[aria-pressed="true"] { background: #fcefd6; color: #7a2e06; font-weight: 700; }
-.town:focus-visible { outline: 2px solid var(--mango-2); outline-offset: -2px; }
 
 .legend {
   background: rgba(255, 255, 255, 0.95);
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid var(--line);
   font-size: 0.85rem;
   line-height: 1.5;
@@ -346,39 +439,132 @@ h2 { font-size: 1.2rem; margin: 28px 0 8px 0; }
 .legend .row { display: flex; align-items: center; gap: 6px; }
 .legend .sw { width: 16px; height: 12px; border-radius: 2px; display: inline-block; }
 .legend .title { font-weight: 700; margin-bottom: 2px; }
-.leaflet-container { font-family: inherit; }
 
-.notes { padding-top: 8px; padding-bottom: 32px; }
-.notes h2 { margin-top: 12px; }
-.notes ul { margin: 4px 0 0 0; padding-left: 1.3em; }
-.notes li { margin-bottom: 4px; }
+/* ---------- 中間：地圖下方的說明與資料來源 ---------- */
+.notes, .site-footer, .page { padding-left: clamp(24px, 5vw, 72px); padding-right: clamp(24px, 5vw, 72px); }
+.notes { max-width: 52em; padding-top: 56px; padding-bottom: 24px; scroll-margin-top: var(--head); }
+.notes h2 { font-size: 1.2rem; margin: 0 0 10px; letter-spacing: 0.04em; }
+.notes ul { margin: 0; padding-left: 1.3em; }
+.notes li { margin-bottom: 6px; }
+.site-footer {
+  max-width: 52em;
+  margin-top: 32px;
+  padding-top: 18px;
+  padding-bottom: 40px;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--text-2);
+}
+.site-footer p { margin: 0 0 6px; }
+
+/* ---------- 右欄：鄉鎮清單 ---------- */
+/* 跟地圖同步，點了地圖移過去；清單佔滿右欄的高度，自己捲動 */
+.detail {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.detail-head { padding: 24px 24px 0; }
+.detail-head h2 { margin: 0; font-size: 1.05rem; letter-spacing: 0.04em; }
+.detail-head p { margin: 2px 0 8px; font-size: 0.8rem; color: var(--text-2); line-height: 1.55; }
+/* 欄寬用rem：欄名的字比數字小，用em的話兩邊的欄寬會不一樣，欄名就對不到數字 */
+.town-cols, .town {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.3rem 4.3rem;
+  gap: 6px;
+  align-items: baseline;
+}
+.town-cols { padding: 4px 24px; font-size: 0.76rem; color: var(--text-2); border-bottom: 1px solid var(--line); }
+.town-cols span + span, .town .n { text-align: right; }
+.town-list { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0 0 16px; }
+/* 清單有自己的捲軸，欄名那一列也留同樣寬的位置，右邊才會對齊 */
+.town-cols, .town-list { scrollbar-gutter: stable; }
+.town-cols { overflow: hidden; }
+.town {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.93rem;
+  color: var(--text);
+  text-align: left;
+  padding: 5px 24px;
+  cursor: pointer;
+}
+.town .n { font-variant-numeric: tabular-nums; }
+.town .n.crop { color: var(--text-2); }
+/* 滑過的底色只給滑鼠，手機點完不會一直留著；按下去的瞬間先變成選取的顏色 */
+@media (hover: hover) and (pointer: fine) { .town:hover { background: var(--tint-2); } }
+.town.hover { background: var(--tint-2); }
+.town:active { background: var(--tint); }
+.town[aria-pressed="true"] { background: var(--tint); color: var(--accent-strong); font-weight: 700; }
+.town:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* ---------- 檨仔、關於這個研究：頁首下面一欄置中的文章 ---------- */
+.page { max-width: 46em; margin: 0 auto; min-height: calc(100svh - var(--head) - 120px); padding-top: 12vh; padding-bottom: 48px; }
+.page-title { font-size: 1.8rem; font-weight: 400; letter-spacing: 0.08em; margin: 0 0 12px; }
+.lead { color: var(--text-2); margin: 0 0 16px; }
+.page-foot { margin: 0 auto; }
 
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 th, td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: right; }
 th:first-child, td:first-child { text-align: left; }
 th { font-weight: 700; }
 
-.site-footer {
-  border-top: 1px solid var(--line);
-  font-size: 0.85rem;
-  color: var(--text-2);
-  padding: 16px 0 28px 0;
+/* ---------- 中等寬度（平板橫放、小筆電）：兩邊欄位一樣寬，字小一點 ---------- */
+@media (max-width: 1199px) {
+  :root { --rail-l: 268px; --rail-r: 264px; }
+  .rail-inner { padding: 28px 20px; gap: 18px; }
+  .detail-head { padding: 20px 18px 0; }
+  .town-cols { padding: 4px 18px; }
+  .town { padding: 5px 18px; font-size: 0.88rem; }
+  .town-cols, .town { grid-template-columns: minmax(0, 1fr) 3.8rem 3.8rem; }
+  .stat .num { font-size: 1.25rem; }
 }
 
-/* 手機與窄螢幕：標題、產季、地圖、總數、鄉鎮清單由上往下排 */
-@media (max-width: 900px) {
-  .atlas {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "title" "tools" "work" "scope" "detail";
-  }
-  #map { height: 68svh; min-height: 360px; }
-  .town-list { max-height: none; min-height: 0; overflow: visible; }
-  .season .year { font-size: 2.2rem; }
+/* ---------- 窄螢幕與手機：拿掉左右欄，由上往下排 ---------- */
+/* 順序：頁首、標題、產季與拉桿、地圖、模式、面積、鄉鎮、說明、資料來源
+   拉桿放在地圖上面：手機螢幕比較矮，拉的時候地圖要在同一個畫面裡 */
+@media (max-width: 899px) {
+  .site-head { position: static; height: auto; padding: 12px 12px 6px; }
+  .site-head .brand { font-size: 1.7rem; }
+  .shell { display: flex; flex-direction: column; align-items: stretch; }
+  .rail, .rail-inner, .stage { display: contents; }
+  .note-card { display: none; }
+  h1.title { order: 1; padding: 14px 16px 4px; }
+  .tools { order: 2; padding: 6px 16px 8px; gap: 2px; }
+  .map-box { order: 3; }
+  .view-bar { order: 4; padding: 6px 16px 0; }
+  .scope { order: 5; padding: 18px 16px 0; }
+  .detail { order: 6; margin: 28px 16px 0; border-top: 1px solid var(--line); }
+  .notes { order: 7; padding-top: 36px; }
+  .site-footer { order: 8; }
+  .notes, .site-footer, .page { padding-left: 16px; padding-right: 16px; }
+  .page { padding-top: 40px; min-height: 60svh; }
+  /* 產季三個字串排成一行，拉桿區比較矮，地圖才有空間 */
+  .season { grid-template-columns: auto auto 1fr; }
+  .season .year { font-size: 2rem; }
+  .season .range { grid-column: auto; justify-self: end; margin: 0; }
+  #map { height: 60svh; min-height: 340px; }
+  .px-note { position: static; max-width: none; margin: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--panel); padding: 8px 16px; }
+  .detail-head { padding: 14px 8px 0; }
+  .town-cols { padding-left: 8px; padding-right: 8px; }
+  .town { padding: 6px 8px; font-size: 1rem; }
+  .town-list { overflow: visible; }
+  .town-cols, .town-list { scrollbar-gutter: auto; }   /* 手機的清單跟著整頁捲，沒有自己的捲軸 */
 }
 @media (max-width: 480px) {
-  .brand { font-size: 1.5rem; }
-  .atlas > .title { font-size: 1.3rem; }
-  .modes span { padding: 7px 11px; }
-  .stat .num { font-size: 1.5rem; }
-  .scope { gap: 4px 22px; }
+  .site-head .brand { font-size: 1.5rem; }
+  h1.title { font-size: 1.1rem; }
+  .title-sub { font-size: 0.8rem; }
+  /* 手機寬度放不下「（準備中）」，畫面上先藏起來讓三個分頁排成一行，讀螢幕軟體還是會念 */
+  .tabs { flex-wrap: nowrap; gap: 0 16px; }
+  .tabs a { white-space: nowrap; gap: 4px; }
+  .tabs .soon { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tabs .mango { width: 19px; height: 19px; }
+}
+@media (max-width: 350px) {
+  .tabs { gap: 0 10px; font-size: 0.92rem; }
+  .tabs .mango { width: 16px; height: 16px; }
 }
