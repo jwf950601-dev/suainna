@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>屏東縣芒果分布地圖｜神機妙檨</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">神機妙檨<span class="roman">suāinn-á</span></a>
+      <nav>
+        <a href="index.html" aria-current="page">芒果分布地圖</a>
+        <a href="suainna.html">檨仔</a>
+        <a href="about.html">關於這個研究</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>屏東縣芒果分布 1997–2024</h1>
+    <p class="lead">用Landsat衛星影像判斷每30公尺的格子是不是芒果，再加總成1公里方格與鄉鎮的面積。</p>
+
+    <div class="controls">
+      <div class="season-label" id="seasonLabel">—</div>
+      <div class="slider-box">
+        <button class="play" id="play" type="button">▶ 播放</button>
+        <input type="range" id="slider" min="0" max="0" step="1" value="0" aria-label="選擇產季">
+      </div>
+      <div class="toggles">
+        <label><input type="radio" name="mode" value="km" checked> 1公里方格</label>
+        <label><input type="radio" name="mode" value="town"> 鄉鎮</label>
+        <label><input type="checkbox" id="showSmall"> 顯示小於1公頃的方格</label>
+        <label><input type="checkbox" id="showGray"> 標出無法判斷的方格</label>
+      </div>
+    </div>
+    <p class="gap-note">2011–2013年的Landsat影像不足，沒有資料。</p>
+
+    <div id="map" role="img" aria-label="屏東縣芒果分布地圖"></div>
+
+    <div class="stats" aria-live="polite">
+      <div class="stat"><div class="num" id="statMango">—</div><div class="lab">判成芒果（公頃）</div></div>
+      <div class="stat"><div class="num" id="statCrop">—</div><div class="lab">農情調查種植面積（公頃）</div></div>
+      <div class="stat"><div class="num" id="statGray">—</div><div class="lab">無法判斷（公頃）</div></div>
+    </div>
+
+    <div class="panel note">
+      <strong>看這張地圖之前</strong>
+      <ul>
+        <li>每一格的判斷不完全正確，請看1公里方格或鄉鎮的整體分布，不要看單一位置。</li>
+        <li>預設不顯示判成芒果小於1公頃的方格。這些方格裡判成芒果的格子大多不是芒果（2019產季只有4%落在芒果坵塊內），但面積仍算在總數裡。</li>
+        <li>芒果很少的地區（例如恆春半島）誤判比較多，地圖上的芒果會比實際多。</li>
+        <li>雲太多、沒有晴空影像的地方是「無法判斷」，沒有算進芒果，所以1997–1999年的面積偏低。</li>
+        <li>2022產季恆春半島冬春雨量特別多，樹林的光譜接近芒果，面積明顯高估。</li>
+      </ul>
+      <p style="margin:8px 0 0 0">做法與限制的詳細說明請看<a href="about.html">關於這個研究</a>。</p>
+    </div>
+
+    <h2>各鄉鎮面積</h2>
+    <details class="panel">
+      <summary>展開表格（<span id="tableSeason">—</span>產季）</summary>
+      <table id="townTable">
+        <thead><tr><th>鄉鎮</th><th>判成芒果（公頃）</th><th>農情調查（公頃）</th><th>無法判斷（公頃）</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      芒果坵塊圖資由農業部農業試驗所提供。衛星影像：Landsat 5、7、8、9（美國地質調查局）。
+      種植面積：農業部農情報告資源網。鄉鎮界線：內政部。底圖：內政部國土測繪中心臺灣通用電子地圖。<br>
+      國立彰化師範大學地理學系 曾薇芳｜指導教授 陳清目
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/map.js"></script>
+</body>
+</html>
