@@ -68,6 +68,8 @@
 .s-open .board { display: grid; justify-items: start; }
 .glyph { display: block; font-size: clamp(9rem, 26vw, 21rem); line-height: 1; color: var(--fruit); letter-spacing: 0; margin: 0; }
 .s-open h1 { margin: 0; }
+/* 「每日一字」：放在大字上面，綠色、字距拉開，和橘色的大字分出主次；左邊和大字、拼音對齊 */
+.s-open .series { display: block; margin: 0 0 0.35em 0.15em; font-size: clamp(1.5rem, 2.6vw, 2.3rem); line-height: 1.2; letter-spacing: 0.3em; color: var(--accent-strong); }
 .s-open .sub { margin: 10px 0 0 0.4em; font-size: clamp(1.1rem, 1.6vw, 1.35rem); color: var(--text-2); }
 
 /* ---------- 第2張：怎麼唸 ---------- */
