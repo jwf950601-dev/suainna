@@ -3,3 +3,6 @@
 
 # impeccable設計檢查的報告存檔，不是網站的一部分
 .impeccable/
+
+# 檨仔頁的產生程式（_draft/src/build.mjs，台詞、出處寫在裡面，執行後產生suainna.html）和舊的原型，只放本機
+_draft/

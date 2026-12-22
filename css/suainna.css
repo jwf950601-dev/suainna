@@ -1,0 +1,417 @@
+/* 檨仔頁：網站共用的 css/style.css 之外，這一頁自己的樣式；動畫在檔案最後面 */
+/* 字型用 style.css 裡的台北黑體、霞鶩文楷（03_Code/05_網站/網站字體子集.py 會把這一頁的字也裁進去） */
+
+/* 這一頁的頁首跟著往上捲走，投影片才能佔滿整個畫面 */
+.site-head { position: relative; }
+
+.kai { font-family: "WenKai Brand", "DFKai-SB", "BiauKai", "Kaiti TC", serif; font-weight: 700; }
+.roman { font-family: "Taipei Sans", sans-serif; letter-spacing: 0.02em; }
+.slide .roman { white-space: nowrap; }   /* 台羅拼音不要從連字號中間斷開 */
+
+/* ---------- 一張投影片 ---------- */
+/* 電腦：左邊內容板、右邊土檨仔和對話框；手機：內容在上、土檨仔在下 */
+.slide {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+  align-items: center;
+  gap: 32px clamp(24px, 4vw, 64px);
+  padding: 72px clamp(24px, 5vw, 88px) 56px;
+  border-top: 1px solid var(--line);
+}
+.slide:first-of-type { min-height: calc(100svh - var(--head)); border-top: 0; }
+
+/* 背景：一顆很淡的大芒果剪影（和分頁上的芒果同一個形狀），每張的位置、角度、顏色不同 */
+.slide::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(78vmin, 720px);
+  aspect-ratio: 1;
+  left: var(--bx, 8%);
+  top: var(--by, 6%);
+  rotate: var(--rot, -12deg);
+  background: var(--blob, #fbf0d0);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 6 22 24'%3E%3Cpath d='M16.4 7.2C22.6 7 27.2 11.6 26.8 18.2C26.4 24.6 21.4 29 15.2 28.9C11.2 28.8 7.9 26.6 7.3 23.3C6.9 21 8.6 19.9 9.3 17.6C10.4 13.6 10.6 7.4 16.4 7.2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 6 22 24'%3E%3Cpath d='M16.4 7.2C22.6 7 27.2 11.6 26.8 18.2C26.4 24.6 21.4 29 15.2 28.9C11.2 28.8 7.9 26.6 7.3 23.3C6.9 21 8.6 19.9 9.3 17.6C10.4 13.6 10.6 7.4 16.4 7.2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.75;
+}
+.count { position: absolute; top: 22px; left: clamp(24px, 5vw, 88px); margin: 0; font-size: 0.82rem; color: var(--text-2); letter-spacing: 0.1em; font-variant-numeric: tabular-nums; }
+
+.board { min-width: 0; }
+.board h2, .board h1 { margin: 0 0 20px; font-size: clamp(1.7rem, 3vw, 2.5rem); letter-spacing: 0.08em; line-height: 1.3; }
+
+/* ---------- 主持：土檨仔＋對話框 ---------- */
+.host { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; align-self: end; }
+.bubble {
+  position: relative;
+  width: 100%;
+  background: var(--panel);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 22px;
+  font-size: 1.06rem;
+  line-height: 1.85;
+}
+.bubble p { margin: 0; }
+.bubble p + p { margin-top: 6px; }
+.bubble em { font-style: normal; font-weight: 700; color: var(--accent-strong); }
+/* 對話框的小尾巴指向下面的土檨仔 */
+.bubble::after { content: ""; position: absolute; right: 64px; bottom: -9px; width: 16px; height: 16px; background: var(--panel); border-right: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); rotate: 45deg; }
+.tu { width: clamp(130px, 12vw, 180px); height: auto; overflow: visible; margin-right: 12px; }
+.src { width: 100%; margin: 4px 0 0; font-size: 0.8rem; color: var(--text-2); line-height: 1.6; }
+
+/* ---------- 第1張：開場 ---------- */
+.s-open .board { display: grid; justify-items: start; }
+.glyph { display: block; font-size: clamp(9rem, 26vw, 21rem); line-height: 1; color: var(--fruit); letter-spacing: 0; margin: 0; }
+.s-open h1 { margin: 0; }
+.s-open .sub { margin: 10px 0 0 0.4em; font-size: clamp(1.1rem, 1.6vw, 1.35rem); color: var(--text-2); }
+
+/* ---------- 第2張：怎麼唸 ---------- */
+.say-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 24px 40px; align-items: center; }
+.say-word { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.say-word .kai { font-size: clamp(3.4rem, 6vw, 5rem); line-height: 1.1; }
+.say-word .roman { font-size: clamp(1.4rem, 2.2vw, 1.8rem); color: var(--text); font-weight: 400; }
+.listen { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px 0 6px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.listen svg { width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); fill: currentColor; }
+@media (hover: hover) { .listen:hover { background: var(--accent-strong); } }
+.listen:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.say-list { margin: 22px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; font-size: 1.05rem; }
+.say-list dt { color: var(--text-2); }
+.say-list dd { margin: 0; }
+.tw-map { width: 100%; height: auto; overflow: visible; }
+.tw-map .land { fill: #fff; stroke: #c3cab9; stroke-width: 0.8; }
+.tw-map .inset { fill: none; stroke: #c3cab9; stroke-width: 0.8; stroke-dasharray: 3 2; }
+.tw-map .dot { fill: #b9b49d; }
+.tw-map .dot.diff { fill: var(--fruit); }
+.tw-map text { font-size: 9.5px; fill: var(--text-2); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.tw-map text.diff { fill: #8a5a06; font-weight: 700; }
+.tw-map text.r { font-size: 9px; font-weight: 400; }
+.map-cap { margin: 6px 0 0; font-size: 0.85rem; color: var(--text-2); }
+
+/* ---------- 第3張：字長什麼樣 ---------- */
+.anatomy { display: flex; align-items: center; gap: clamp(24px, 4vw, 64px); flex-wrap: wrap; }
+/* 「檨」的筆順：田字格、淡淡的整個字當底，上面再一筆一筆寫（木字旁是橘色） */
+/* 沒有動畫的時候（減少動態、JavaScript 沒開）直接是寫好的樣子 */
+.write-wrap { margin: 0; display: grid; justify-items: center; gap: 10px; }
+.write { display: block; width: clamp(11rem, 19vw, 15rem); height: auto; aspect-ratio: 1; }
+.write .grid { fill: none; stroke: #e6dcc0; stroke-width: 6; }
+.write .dash { stroke-width: 4; stroke-dasharray: 18 16; }
+.write .ghost path { fill: #ece6d2; }
+.write .ink { fill: none; stroke: var(--text); stroke-width: 128; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 3337; stroke-dashoffset: 0; }
+.write .ink.rad { stroke: var(--fruit); }
+/* 「再寫一次」：只有會播動畫的時候才出現 */
+.rewrite {
+  display: none; align-items: center; gap: 6px;
+  padding: 5px 14px; font: inherit; font-size: 0.9rem; color: var(--accent-strong);
+  background: none; border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+  transition: scale 160ms var(--ease-out), background-color 160ms ease;
+}
+.rewrite svg { width: 16px; height: 16px; }
+.rewrite:active { scale: 0.97; }
+@media (hover: hover) and (pointer: fine) { .rewrite:hover { background: #f3f0e2; } }
+.facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; font-size: 1.15rem; align-items: baseline; }
+.facts dt { color: var(--text-2); font-size: 0.95rem; }
+.facts dd { margin: 0; }
+.facts .big { font-size: 2rem; line-height: 1.2; }
+
+/* ---------- 第4張：古書怎麼說 ---------- */
+.book-wrap { display: flex; gap: clamp(24px, 4vw, 56px); align-items: center; flex-wrap: wrap; }
+/* 直排的古書頁：直行格線 */
+.book {
+  writing-mode: vertical-rl;
+  margin: 0;
+  height: 15.5em;
+  padding: 1em 1.1em;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 2.1;
+  letter-spacing: 0.12em;
+  background: #fbf6e8 repeating-linear-gradient(to left, transparent 0 calc(2.1em - 1px), #e6dcc0 calc(2.1em - 1px) 2.1em);
+  background-origin: content-box;   /* 格線從文字區開始算，線才會落在兩行字中間 */
+  border: 1px solid #e6dcc0;
+  border-radius: 4px;
+}
+.book-src { margin: 10px 0 0; font-size: 0.85rem; color: var(--text-2); }
+.kinds { list-style: none; margin: 0; padding: 0; display: flex; gap: 28px; }
+.kinds li { display: grid; justify-items: center; gap: 6px; font-size: 1.3rem; }
+.kinds svg { width: 64px; height: 64px; }
+.k1 { --m-body: var(--mango-ripe); --m-leaf: var(--accent); }
+.k2 { --m-body: var(--mango-yellow); --m-leaf: var(--accent); }
+.k3 { --m-body: var(--mango-green); --m-leaf: var(--accent); }
+
+/* ---------- 第5張：檨仔怎麼來到臺灣（時間軸） ---------- */
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; position: relative; }
+.timeline.t4 { grid-template-columns: 0.7fr 1.6fr 1fr 0.8fr; }
+.timeline::before { content: ""; position: absolute; left: 6px; right: 6px; top: 6px; height: 2px; background: var(--line); }
+.timeline li { position: relative; padding-top: 26px; }
+.timeline li::before { content: ""; position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--fruit); box-shadow: 0 0 0 4px var(--bg); }
+.timeline b { display: block; font-size: 1.25rem; margin-bottom: 4px; }
+.timeline p { margin: 0; color: var(--text-2); }
+.timeline .me { color: var(--accent-strong); font-weight: 700; }
+.compare { margin: 36px 0 0; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.compare div { padding: 14px 18px; }
+.compare div + div { border-left: 1px solid var(--line); }
+.compare dt { font-size: 0.88rem; color: var(--text-2); }
+.compare dd { margin: 4px 0 0; font-size: 1.2rem; font-weight: 700; }
+
+/* ---------- 第6張：檨仔的一年（月份從6月排到隔年5月） ---------- */
+.year { display: grid; grid-template-columns: 5.5em repeat(12, minmax(0, 1fr)); row-gap: 10px; align-items: center; max-width: 760px; }
+.year .m { font-size: 0.85rem; color: var(--text-2); text-align: center; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.year .m0 { visibility: hidden; text-align: left; }   /* 手機才顯示（月份只寫數字時的單位） */
+.year .lab { font-size: 1rem; }
+.year .bar { height: 22px; border-radius: 4px; margin: 0 2px; }
+.b1 { background: #a6bf4c; } .b2 { background: #c9c3a8; } .b3 { background: #e3b02c; } .b4 { background: #d99a1e; } .b5 { background: #c46a0a; } .b6 { background: #b9b49d; } .b7 { background: #e0a33a; }
+.year-cap { margin: 14px 0 0; font-size: 0.85rem; color: var(--text-2); }
+
+/* ---------- 第7張：檨仔在屏東 ---------- */
+/* 地圖和排名並排；右邊的文字可以縮窄換行，地圖才不會被擠到上面一列 */
+.pt-wrap { display: flex; gap: clamp(24px, 4vw, 56px); align-items: center; }
+.pt-wrap > div { flex: 1 1 0; min-width: 0; }
+/* 屏東很長，用高度決定大小，整張投影片才放得進一個畫面 */
+.pt-map { height: min(64svh, 560px); width: auto; overflow: visible; }
+.pt-map path { fill: #f1eee0; stroke: #fff; stroke-width: 1.2; }
+.pt-map path.top1 { fill: #a44f0e; } .pt-map path.top2 { fill: #c96b10; } .pt-map path.top3 { fill: #dc8a18; }
+.pt-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: r; }
+.pt-rank li { display: grid; grid-template-columns: 18px 4.2em auto; gap: 12px; align-items: baseline; font-size: 1.25rem; }
+.pt-rank .sw { width: 14px; height: 14px; border-radius: 3px; align-self: center; }
+.pt-rank .n { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pt-rank .u { font-size: 0.9rem; color: var(--text-2); }
+.pt-cap { margin: 16px 0 22px; font-size: 0.88rem; color: var(--text-2); max-width: 26em; }
+.go { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; }
+@media (hover: hover) { .go:hover { background: var(--accent-strong); } }
+.go:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+/* ---------- 第8張：字卡 ---------- */
+.card8 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px clamp(24px, 4vw, 48px); align-items: center; max-width: 720px; padding: 28px clamp(20px, 3vw, 36px); background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; }
+.card8 .glyph { font-size: clamp(7rem, 13vw, 10rem); }
+.card8 dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; font-size: 1.1rem; }
+.card8 dt { color: var(--text-2); font-size: 0.95rem; }
+.card8 dd { margin: 0; }
+.related { grid-column: 1 / -1; margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 1rem; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
+.related b { font-weight: 400; color: var(--text-2); font-size: 0.95rem; }
+.related ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.related .roman { white-space: nowrap; }   /* 拼音不要從連字號中間斷開 */
+
+/* ---------- 第9張：資料來源 ---------- */
+.refs { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; max-width: 46em; font-size: 0.98rem; }
+.refs a { color: var(--accent-strong); }
+.license { margin: 16px 0 0; font-size: 0.85rem; color: var(--text-2); max-width: 46em; }
+.s-bye .site-footer { margin-top: 28px; }
+
+/* 出處：電腦放在對話框下面，手機放在內容板最下面（要寫在下面的手機規則之前，手機規則才蓋得過） */
+.src-m { display: none; margin: 14px 0 0; font-size: 0.8rem; color: var(--text-2); }
+
+/* ---------- 窄螢幕與手機：內容在上，土檨仔和對話框在下 ---------- */
+@media (max-width: 899px) {
+  .slide { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: center; padding: 56px 18px 40px; gap: 28px; }
+  .count { left: 18px; top: 18px; }
+  .host { flex-direction: row-reverse; align-items: flex-end; justify-content: flex-start; gap: 4px; }
+  .host .src { display: none; }
+  .tu { width: 84px; margin: 0; flex: none; }
+  .bubble { font-size: 1rem; padding: 14px 16px; }
+  /* 尾巴改成指向左下角的土檨仔 */
+  .bubble::after { right: auto; left: -9px; bottom: 22px; rotate: 135deg; }
+  .src-m { display: block; }
+  .say-wrap { grid-template-columns: minmax(0, 1fr); }
+  .tw-map { display: block; max-width: 300px; margin: 0 auto; }
+  .tw-map text { font-size: 11px; }
+  .tw-map text.r { font-size: 10.5px; }
+  .map-cap { text-align: center; }
+  .book { font-size: 1.12rem; }
+  .kinds svg { width: 52px; height: 52px; }
+  .pt-wrap { flex-direction: column; align-items: flex-start; }
+  .pt-wrap > div { flex: none; }
+  .pt-map { height: min(46svh, 400px); }
+  .related { grid-template-columns: 1fr; }
+  .timeline, .timeline.t4 { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .timeline::before { left: 6px; right: auto; top: 6px; bottom: 6px; width: 2px; height: auto; }
+  .timeline li { padding: 0 0 0 30px; }
+  .compare { grid-template-columns: 1fr; }
+  .compare div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .year { grid-template-columns: 4.6em repeat(12, minmax(0, 1fr)); }
+  .year .m { font-size: 0.78rem; }
+  .year .m0 { visibility: visible; }
+  .year .mo { display: none; }
+  .year .lab { font-size: 0.88rem; }
+  .card8 { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+}
+
+/* =========================================================
+   動畫
+   做法：有 JavaScript（html.js）時，先把還沒捲到的東西藏起來（透明、往下一點），
+   suainna.js 捲到時加上 .is-in，用 transition 回到原本的位置
+   只動 opacity 和 translate、scale、rotate、clip-path，捲動才不會卡
+   要求減少動態效果（Windows 關掉動畫效果）時：不移動，只淡入
+   ========================================================= */
+
+/* 頂端進度條（像影片的播放進度） */
+.progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 1100; pointer-events: none; }
+.progress span { display: block; height: 100%; background: var(--fruit); transform: scaleX(0); transform-origin: 0 50%; }
+
+/* 電腦、平板橫放：每張剛好一個畫面，捲動停下來時輕輕對齊投影片開頭（像翻投影片）
+   proximity：只有停在投影片開頭附近才對齊，不會硬拉 */
+@media (min-width: 900px) and (min-height: 600px) {
+  html { scroll-snap-type: y proximity; }
+  .site-head, .slide { scroll-snap-align: start; }
+}
+
+/* 聽讀音：按下去縮一點；播放中聲波一閃一閃（只改透明度，減少動態時也保留） */
+.listen { transition: background-color 160ms ease, scale 160ms var(--ease-out); }
+.listen:active { scale: 0.97; }
+.listen.playing .w1 { animation: sound-wave 700ms ease-in-out infinite; }
+.listen.playing .w2 { animation: sound-wave 700ms ease-in-out 150ms infinite; }
+@keyframes sound-wave { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+/* ---------- 第3張筆順、第4張帶讀：這兩個是教學內容，不是裝飾，減少動態時也照樣播 ----------
+   只有線慢慢畫出來、字的透明度和顏色在變，畫面上沒有東西移動，不會讓人頭暈
+   （Windows「動畫效果」關掉時，瀏覽器會要求網頁減少動態；晃動、彈跳那些才跟著關掉） */
+@keyframes ink-write { to { stroke-dashoffset: 0; } }
+@keyframes read-fade {
+  0% { opacity: 0; color: var(--fruit); }
+  30% { opacity: 1; color: var(--fruit); }
+  100% { opacity: 1; color: var(--text); }
+}
+/* 第3張：「檨」一筆一筆寫出來；每一筆什麼時候開始（--d）、寫多久（--t）在 build.mjs 照筆畫長短算好 */
+/* 拿掉再加回 run 就會從第一筆重寫（「再寫一次」）；不叫 go，第7張的「去看芒果分布地圖」按鈕已經用了 */
+.js .rewrite { display: inline-flex; }
+.js .write .ink { stroke-dashoffset: 3339; }
+.js .board.is-in .write.run .ink { animation: ink-write var(--t) cubic-bezier(0.45, 0, 0.55, 1) var(--d) forwards; }
+/* 第4張：字照直排的閱讀順序一個一個出現，像帶讀：剛出現的字先是橘色，再變回墨色；唸到哪一種檨，那顆檨就出現（--t 在 build.mjs 算好） */
+.js .book .read span { opacity: 0; }
+.js .board.is-in .book .read span { animation: read-fade 900ms ease-out var(--t) both; }
+.js .kinds li { opacity: 0; transition: opacity 500ms ease-out; }
+.js .board.is-in .kinds li { opacity: 1; transition-delay: var(--t); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- 共用：內容板的每一塊依序浮上來 ---------- */
+  .js .board > *, .js .tu, .js .bubble, .js .bubble p, .js .host .src {
+    opacity: 0;
+    transition: opacity 600ms var(--ease-out), translate 800ms var(--ease-out), scale 800ms var(--ease-out);
+  }
+  .js .board > * { translate: 0 18px; }
+  .js .board.is-in > * { opacity: 1; translate: 0 0; }
+  .js .board.is-in > :nth-child(2) { transition-delay: 120ms; }
+  .js .board.is-in > :nth-child(3) { transition-delay: 240ms; }
+  .js .board.is-in > :nth-child(4) { transition-delay: 360ms; }
+
+  /* ---------- 土檨仔：彈出來 → 對話框 → 台詞一行一行說 ---------- */
+  /* 彈出來用會稍微超過再回來的曲線，像跳出來站好 */
+  .js .tu { translate: 0 16px; scale: 0.9; transform-origin: 50% 100%; }
+  .js .host.is-in .tu {
+    opacity: 1; translate: 0 0; scale: 1; transition-delay: 150ms;
+    transition-timing-function: var(--ease-out), cubic-bezier(0.34, 1.56, 0.64, 1), cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  /* 對話框從尾巴（指向土檨仔的地方）放大出來 */
+  .js .bubble { scale: 0.96; transform-origin: calc(100% - 72px) 100%; }
+  .js .host.is-in .bubble { opacity: 1; scale: 1; transition-delay: 400ms; }
+  /* 台詞：每 0.7 秒說一行（--i 是第幾行，build.mjs 寫在每個 <p> 上） */
+  .js .bubble p { translate: 0 8px; }
+  .js .host.is-in .bubble p { opacity: 1; translate: 0 0; transition-delay: calc(700ms + var(--i) * 700ms); }
+  /* 出處等台詞都說完再出現（--lines 是這張的台詞行數） */
+  .js .host.is-in .src { opacity: 1; transition-delay: calc(700ms + var(--lines) * 700ms); }
+
+  /* ---------- 土檨仔一直在做的小動作（只在看得到的投影片 .is-on 播放） ---------- */
+  /* transform-box：轉動、縮放的中心點用 SVG 裡的座標（view-box）或自己的範圍（fill-box） */
+  .tu .eyes, .tu .st, .tu .dot { transform-box: fill-box; transform-origin: center; }
+  .tu .bang { transform-box: fill-box; transform-origin: 50% 100%; }
+  .tu .leaf { transform-box: view-box; transform-origin: 100px 44px; }        /* 葉柄 */
+  .tu .arm-wave { transform-box: view-box; transform-origin: 56px 122px; }    /* 肩膀 */
+  .slide.is-on .tu-bob { animation: tu-bob 2.6s ease-in-out infinite; }
+  .slide.is-on .tu .eyes { animation: tu-blink 4.6s ease-in-out 1.2s infinite; }
+  .slide.is-on .tu .leaf { animation: tu-leaf 3.2s ease-in-out infinite; }
+  /* 各表情的動作：揮手揮三下、星星閃、驚嘆號跳出來、思考的點點輪流亮 */
+  .host.is-in .arm-wave { animation: tu-wave 1.1s ease-in-out 600ms 3; }
+  .slide.is-on .tu .st { animation: tu-twinkle 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * 0.4s); }
+  .host.is-in .bang { animation: tu-bang 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 500ms both; }
+  .slide.is-on .tu .dot { animation: tu-dot 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.3s); }
+
+  @keyframes tu-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+  @keyframes tu-blink { 0%, 90%, 100% { scale: 1 1; } 94% { scale: 1 0.1; } }
+  @keyframes tu-leaf { 0%, 100% { rotate: -5deg; } 50% { rotate: 6deg; } }
+  @keyframes tu-wave { 0%, 100% { rotate: 0deg; } 30% { rotate: -18deg; } 70% { rotate: 10deg; } }
+  @keyframes tu-twinkle { 0%, 100% { scale: 0.7; opacity: 0.6; } 50% { scale: 1.1; opacity: 1; } }
+  @keyframes tu-bang { from { scale: 0.2; opacity: 0; } to { scale: 1; opacity: 1; } }
+  @keyframes tu-dot { 0%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+  /* 第4張帶讀（動畫全開時）：字從模糊的橘色浮出來，再變回墨色 */
+  @keyframes read-in {
+    0% { opacity: 0; filter: blur(4px); color: var(--fruit); }
+    30% { opacity: 1; filter: blur(0); color: var(--fruit); }
+    100% { opacity: 1; filter: blur(0); color: var(--text); }
+  }
+
+  /* ---------- 每張自己的動畫 ----------
+     注意：「藏起來」的規則比共用規則更具體時，.is-in 那條也要一樣具體，不然會一直停在藏起來的樣子 */
+
+  /* 第1張：大字「檨」慢慢浮上來、稍微放大 */
+  .js .s-open .board > h1 { translate: 0 32px; scale: 0.96; transform-origin: 20% 80%; transition-duration: 900ms, 1100ms, 1100ms; }
+  .js .s-open .board.is-in > h1 { translate: 0 0; scale: 1; }
+
+  /* 第2張：地圖上的地點一個一個出現，腔調不同的黃點彈出來 */
+  .js .tw-map .place { opacity: 0; transition: opacity 500ms var(--ease-out); }
+  .js .board.is-in .tw-map .place { opacity: 1; transition-delay: calc(500ms + var(--i) * 110ms); }
+  .js .tw-map .dot.diff { transform-box: fill-box; transform-origin: center; scale: 0.2; transition: scale 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .js .board.is-in .tw-map .dot.diff { scale: 1; transition-delay: calc(500ms + var(--i) * 110ms); }
+
+  /* 第3張的筆順寫在上面（減少動態時也播），這裡沒有多加東西 */
+
+  /* 第4張（動畫全開時多加的）：古書先由右往左展開（直排從右邊讀起）、字帶一點模糊浮出來、三顆檨從上面掉下來 */
+  .js .book { clip-path: inset(0 0 0 100%); transition: clip-path 1000ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .js .board.is-in .book { clip-path: inset(0 0 0 0); transition-delay: 200ms; }
+  .js .board.is-in .book .read span { animation-name: read-in; }
+  .js .kinds li { translate: 0 -12px; transition: opacity 500ms var(--ease-out), translate 700ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .js .board.is-in .kinds li { translate: 0 0; }
+
+  /* 第5張：時間軸的線畫出來，四個時間點依序出現 */
+  .js .timeline::before { scale: 0 1; transform-origin: 0 50%; transition: scale 1400ms cubic-bezier(0.65, 0, 0.35, 1); }
+  .js .board.is-in .timeline::before { scale: 1 1; transition-delay: 300ms; }
+  .js .timeline li { opacity: 0; translate: 0 10px; transition: opacity 600ms var(--ease-out), translate 700ms var(--ease-out); }
+  .js .board.is-in .timeline li { opacity: 1; translate: 0 0; transition-delay: 400ms; }
+  .js .board.is-in .timeline li:nth-child(2) { transition-delay: 750ms; }
+  .js .board.is-in .timeline li:nth-child(3) { transition-delay: 1100ms; }
+  .js .board.is-in .timeline li:nth-child(4) { transition-delay: 1450ms; }
+
+  /* 第6張：栽培曆的長條從左邊長出來，一列接一列（--i 是第幾列） */
+  .js .year .bar { scale: 0 1; transform-origin: 0 50%; transition: scale 900ms var(--ease-out); }
+  .js .board.is-in .year .bar { scale: 1 1; transition-delay: calc(450ms + var(--i) * 170ms); }
+  .js .year .lab { opacity: 0; transition: opacity 500ms ease; }
+  .js .board.is-in .year .lab { opacity: 1; transition-delay: calc(400ms + var(--i) * 170ms); }
+
+  /* 第7張：前三名鄉鎮依序上色，旁邊的排名跟著出現 */
+  .js .pt-map path.top1, .js .pt-map path.top2, .js .pt-map path.top3 { fill: #f1eee0; transition: fill 800ms ease; }
+  .js .board.is-in .pt-map path.top1 { fill: #a44f0e; transition-delay: 600ms; }
+  .js .board.is-in .pt-map path.top2 { fill: #c96b10; transition-delay: 900ms; }
+  .js .board.is-in .pt-map path.top3 { fill: #dc8a18; transition-delay: 1200ms; }
+  .js .pt-rank li { opacity: 0; translate: -10px 0; transition: opacity 500ms var(--ease-out), translate 700ms var(--ease-out); }
+  .js .board.is-in .pt-rank li { opacity: 1; translate: 0 0; transition-delay: 600ms; }
+  .js .board.is-in .pt-rank li:nth-child(2) { transition-delay: 900ms; }
+  .js .board.is-in .pt-rank li:nth-child(3) { transition-delay: 1200ms; }
+
+  /* 第8張：字卡稍微放大出現 */
+  .js .s-card .board > .card8 { scale: 0.97; }
+  .js .s-card .board.is-in > .card8 { scale: 1; }
+
+  /* 第9張：資料來源一條一條出現 */
+  .js .refs li { opacity: 0; translate: 0 8px; transition: opacity 500ms var(--ease-out), translate 600ms var(--ease-out); }
+  .js .board.is-in .refs li { opacity: 1; translate: 0 0; transition-delay: 300ms; }
+  .js .board.is-in .refs li:nth-child(2) { transition-delay: 390ms; }
+  .js .board.is-in .refs li:nth-child(3) { transition-delay: 480ms; }
+  .js .board.is-in .refs li:nth-child(4) { transition-delay: 570ms; }
+  .js .board.is-in .refs li:nth-child(5) { transition-delay: 660ms; }
+  .js .board.is-in .refs li:nth-child(6) { transition-delay: 750ms; }
+
+  /* 手機：對話框的尾巴在左下角、時間軸是直的 */
+  @media (max-width: 899px) {
+    .js .bubble { transform-origin: 0 calc(100% - 30px); }
+    .js .timeline::before { scale: 1 0; transform-origin: 50% 0; }
+    .js .board.is-in .timeline::before { scale: 1 1; }
+  }
+}
+
+/* 減少動態效果：不移動、不重複，整塊淡入 */
+@media (prefers-reduced-motion: reduce) {
+  .js .board, .js .host { opacity: 0; transition: opacity 500ms ease; }
+  .js .board.is-in, .js .host.is-in { opacity: 1; }
+}
